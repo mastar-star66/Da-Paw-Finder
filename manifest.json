@@ -1,0 +1,48 @@
+{
+  "name": "PawFinder – Adopt a Dog Near You",
+  "short_name": "PawFinder",
+  "description": "Find adoptable dogs near you from local shelters, or browse breeds with pricing info.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdf6ec",
+  "theme_color": "#c97d30",
+  "orientation": "portrait-primary",
+  "categories": ["lifestyle", "social"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Find Local Dogs",
+      "short_name": "Near Me",
+      "description": "Browse adoptable dogs in your area",
+      "url": "/?tab=local",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Saved Dogs",
+      "short_name": "Saved",
+      "description": "View your saved favorites",
+      "url": "/?tab=saved",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

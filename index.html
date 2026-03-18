@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PawFinder – Adopt a Dog Near You</title>
+  <meta name="description" content="Find adoptable dogs near you from local shelters, or browse breeds with pricing info." />
+  <meta name="theme-color" content="#c97d30" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PawFinder" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & Root ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cream:   #fdf6ec;
+      --tan:     #f3e8d4;
+      --border:  #e2cfb8;
+      --amber:   #c97d30;
+      --amber2:  #e8a84b;
+      --brown:   #2c1a08;
+      --mid:     #7a4e24;
+      --muted:   #9c7a5a;
+      --text:    #3a200a;
+      --white:   #ffffff;
+      --green:   #1a7a4a;
+      --red:     #c0392b;
+      --blue:    #2563eb;
+      --shadow:  0 2px 16px rgba(80,40,10,.10);
+      --radius:  14px;
+      --nav-h:   62px;
+    }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(var(--nav-h) + 24px);
+      -webkit-font-smoothing: antialiased;
+    }
+    button { cursor: pointer; font-family: inherit; }
+    img { display: block; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Install Banner ───────────────────────────────────────── */
+    #install-banner {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+      background: linear-gradient(135deg, var(--brown) 0%, #5c3010 100%);
+      color: #fff;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.35);
+      transform: translateY(-100%);
+      transition: transform .35s cubic-bezier(.34,1.36,.64,1);
+    }
+    #install-banner.show { transform: translateY(0); }
+    #install-banner .banner-icon { font-size: 28px; flex-shrink: 0; }
+    #install-banner .banner-text { flex: 1; }
+    #install-banner .banner-title { font-weight: 700; font-size: 14px; }
+    #install-banner .banner-sub   { font-size: 11px; color: #d4a870; margin-top: 1px; }
+    #install-btn {
+      background: var(--amber); color: #fff; border: none;
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    #install-dismiss {
+      background: none; border: none; color: rgba(255,255,255,.6);
+      font-size: 20px; line-height: 1; padding: 4px; flex-shrink: 0;
+    }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    #app-header {
+      background: linear-gradient(135deg, var(--brown) 0%, #5c3010 60%, #8b4513 100%);
+      padding: 18px 16px 20px;
+      position: relative; overflow: hidden;
+    }
+    #app-header::before {
+      content: ''; position: absolute; inset: 0; opacity: .05;
+      background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .header-inner { position: relative; max-width: 640px; margin: 0 auto; }
+    .header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .header-logo { width: 38px; height: 38px; border-radius: 10px; }
+    .header-title {
+      font-family: 'Fraunces', serif; font-size: 24px; font-weight: 900;
+      color: #fff; letter-spacing: -.02em; line-height: 1;
+    }
+    .header-title span { color: var(--amber2); }
+    .location-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+      color: #e8d0b0; font-size: 12px; font-weight: 600;
+      padding: 5px 12px; border-radius: 999px; cursor: pointer;
+      transition: background .2s;
+    }
+    .location-pill:hover { background: rgba(255,255,255,.2); }
+    #search-wrap { position: relative; margin-top: 12px; }
+    #search-wrap span.s-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 16px; pointer-events: none;
+    }
+    #main-search {
+      width: 100%; padding: 12px 14px 12px 40px;
+      border-radius: 999px; border: none;
+      background: rgba(255,255,255,.13); backdrop-filter: blur(6px);
+      color: #fff; font-size: 14px; font-family: 'DM Sans', sans-serif;
+      outline: 2px solid transparent; transition: outline .2s, background .2s;
+    }
+    #main-search::placeholder { color: rgba(255,255,255,.45); }
+    #main-search:focus { outline-color: var(--amber2); background: rgba(255,255,255,.18); }
+
+    /* ── Bottom Nav ───────────────────────────────────────────── */
+    #bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: stretch;
+      box-shadow: 0 -4px 20px rgba(80,40,10,.08);
+    }
+    .nav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 3px; border: none; background: none;
+      color: var(--muted); font-size: 10px; font-weight: 600;
+      letter-spacing: .04em; text-transform: uppercase; padding: 8px 4px;
+      transition: color .2s;
+    }
+    .nav-btn .nav-icon { font-size: 22px; transition: transform .2s; }
+    .nav-btn.active { color: var(--amber); }
+    .nav-btn.active .nav-icon { transform: scale(1.15); }
+    .nav-badge {
+      position: absolute; top: 6px; background: var(--red); color: #fff;
+      font-size: 9px; font-weight: 700; border-radius: 999px;
+      padding: 1px 5px; min-width: 16px; text-align: center;
+    }
+
+    /* ── Tab Panels ───────────────────────────────────────────── */
+    .tab-panel { display: none; max-width: 640px; margin: 0 auto; padding: 16px; }
+    .tab-panel.active { display: block; }
+
+    /* ── Section Titles ───────────────────────────────────────── */
+    .section-title {
+      font-family: 'Fraunces', serif; font-size: 19px; font-weight: 700;
+      color: var(--brown); margin-bottom: 4px;
+    }
+    .section-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+
+    /* ── Dog Cards (Shelter) ──────────────────────────────────── */
+    .dogs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 12px; margin-bottom: 24px;
+    }
+    .dog-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid var(--border); overflow: hidden;
+      box-shadow: var(--shadow); cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      position: relative;
+    }
+    .dog-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(80,40,10,.15); }
+    .dog-card .card-img {
+      width: 100%; aspect-ratio: 4/3; object-fit: cover;
+      background: var(--tan);
+    }
+    .card-img-placeholder {
+      width: 100%; aspect-ratio: 4/3; background: var(--tan);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+    }
+    .dog-card .card-body { padding: 10px 11px 12px; }
+    .card-name {
+      font-family: 'Fraunces', serif; font-size: 14px; font-weight: 700;
+      color: var(--brown); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .card-breed { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+    .tag {
+      font-size: 10px; font-weight: 700; padding: 2px 7px;
+      border-radius: 999px; text-transform: uppercase; letter-spacing: .04em;
+    }
+    .tag-green  { background: #d1fae5; color: #065f46; }
+    .tag-amber  { background: #fef3c7; color: #92400e; }
+    .tag-blue   { background: #dbeafe; color: #1e40af; }
+    .tag-red    { background: #fee2e2; color: #991b1b; }
+    .save-btn {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(255,255,255,.85); border: none; border-radius: 50%;
+      width: 30px; height: 30px; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,.2); transition: transform .2s;
+    }
+    .save-btn:hover { transform: scale(1.2); }
+
+    /* ── Status / Empty States ────────────────────────────────── */
+    .empty-state {
+      text-align: center; padding: 40px 20px; color: var(--muted);
+    }
+    .empty-state .big-icon { font-size: 52px; margin-bottom: 12px; }
+    .empty-state h3 { font-family: 'Fraunces', serif; font-size: 20px; color: var(--brown); margin-bottom: 6px; }
+    .empty-state p  { font-size: 13px; line-height: 1.6; }
+
+    /* ── Skeleton loaders ─────────────────────────────────────── */
+    @keyframes shimmer { 0%,100%{opacity:.6} 50%{opacity:1} }
+    .skeleton {
+      background: linear-gradient(90deg, var(--tan) 25%, var(--border) 50%, var(--tan) 75%);
+      background-size: 200% 100%; animation: shimmer 1.4s ease infinite;
+      border-radius: var(--radius);
+    }
+    .skeleton-card { height: 210px; }
+
+    /* ── API Key Setup Card ────────────────────────────────────── */
+    #api-setup {
+      background: var(--white); border: 2px dashed var(--amber);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+    }
+    #api-setup h3 { font-family: 'Fraunces', serif; font-size: 16px; color: var(--brown); margin-bottom: 8px; }
+    #api-setup p  { font-size: 12px; color: var(--muted); line-height: 1.6; margin-bottom: 12px; }
+    #api-setup a  { color: var(--amber); font-weight: 700; }
+    .key-row { display: flex; gap: 8px; }
+    .key-row input {
+      flex: 1; padding: 9px 12px; border-radius: 8px;
+      border: 1.5px solid var(--border); font-size: 13px; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .key-row input:focus { border-color: var(--amber); }
+    .key-row button {
+      background: var(--amber); color: #fff; border: none;
+      padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    }
+
+    /* ── Breed Chips (filter) ─────────────────────────────────── */
+    .chip-row {
+      display: flex; flex-wrap: nowrap; gap: 6px;
+      overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 5px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      border: 1.5px solid var(--border); background: var(--white);
+      color: var(--muted); white-space: nowrap; cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s; flex-shrink: 0;
+    }
+    .chip.active { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+    /* ── Breed Cards ──────────────────────────────────────────── */
+    .breed-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid var(--border); overflow: hidden;
+      box-shadow: var(--shadow); cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .breed-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(80,40,10,.15); }
+    .breed-card .card-img { background: var(--tan); }
+    .price-range { font-size: 12px; font-weight: 700; color: var(--amber); margin-top: 4px; }
+    .price-bar-wrap { position: relative; height: 5px; background: var(--tan); border-radius: 999px; margin-top: 6px; }
+    .price-bar-fill {
+      position: absolute; top: 0; height: 100%;
+      background: linear-gradient(90deg, var(--amber), var(--amber2));
+      border-radius: 999px;
+    }
+
+    /* ── High-End Section Banner ──────────────────────────────── */
+    .highend-header {
+      display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, #1a0a00, #3a1a05);
+      border-radius: var(--radius); padding: 14px 16px; margin: 24px 0 14px;
+    }
+    .highend-header .he-icon { font-size: 28px; }
+    .highend-header h3 {
+      font-family: 'Fraunces', serif; font-size: 17px; font-weight: 900;
+      color: #e8d0a0; margin-bottom: 2px;
+    }
+    .highend-header p { font-size: 11px; color: #9c7a4a; }
+
+    /* ── Saved Tab ────────────────────────────────────────────── */
+    #saved-list .dog-card { display: flex; flex-direction: row; height: 90px; }
+    #saved-list .dog-card .card-img,
+    #saved-list .dog-card .card-img-placeholder {
+      width: 90px; height: 90px; flex-shrink: 0; aspect-ratio: unset;
+    }
+    #saved-list .dog-card .card-body { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+    /* ── Modal ────────────────────────────────────────────────── */
+    #modal-overlay {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,.55); backdrop-filter: blur(4px);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    #modal-overlay.open { display: flex; }
+    #modal-box {
+      background: var(--cream); border-radius: 20px 20px 0 0;
+      width: 100%; max-width: 640px; max-height: 92vh;
+      overflow-y: auto; padding: 0 0 40px;
+      animation: slideUp .3s ease;
+    }
+    @keyframes slideUp { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
+    #modal-img { width: 100%; max-height: 280px; object-fit: cover; }
+    #modal-body { padding: 18px 20px; }
+    #modal-name { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 900; color: var(--brown); }
+    #modal-close {
+      position: sticky; top: 12px; float: right; margin: 12px 12px 0 0;
+      background: rgba(0,0,0,.4); color: #fff; border: none;
+      border-radius: 50%; width: 34px; height: 34px; font-size: 18px;
+      display: flex; align-items: center; justify-content: center; z-index: 10;
+    }
+
+    /* ── Toasts ───────────────────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: calc(var(--nav-h) + 16px); left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--brown); color: #fff; padding: 10px 20px;
+      border-radius: 999px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0,0,0,.3); opacity: 0;
+      transition: opacity .3s, transform .3s; pointer-events: none; z-index: 800;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── Sort Row ──────────────────────────────────────────────── */
+    .sort-row { display: flex; gap: 8px; margin-bottom: 14px; align-items: center; }
+    .sort-row label { font-size: 12px; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    .sort-row select {
+      padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: var(--white); font-size: 12px; font-family: inherit;
+      color: var(--mid); font-weight: 600; cursor: pointer;
+    }
+
+    /* ── Responsive tweaks ─────────────────────────────────────── */
+    @media (max-width: 360px) {
+      .dogs-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ INSTALL BANNER ═════════════════════════════════════════════════════ -->
+<div id="install-banner">
+  <div class="banner-icon">🐾</div>
+  <div class="banner-text">
+    <div class="banner-title">Install PawFinder</div>
+    <div class="banner-sub">Add to Home Screen for the best experience</div>
+  </div>
+  <button id="install-btn">Install</button>
+  <button id="install-dismiss">✕</button>
+</div>
+
+<!-- ═══ HEADER ═════════════════════════════════════════════════════════════ -->
+<div id="app-header">
+  <div class="header-inner">
+    <div class="header-top">
+      <img src="icons/icon-192.png" class="header-logo" alt="PawFinder" />
+      <div class="header-title">Paw<span>Finder</span></div>
+      <div style="flex:1"></div>
+      <button class="location-pill" id="location-btn">
+        📍 <span id="location-text">Detecting…</span>
+      </button>
+    </div>
+    <div id="search-wrap">
+      <span class="s-icon">🔍</span>
+      <input type="search" id="main-search" placeholder="Search dogs or breeds…" autocomplete="off" />
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BOTTOM NAV ═════════════════════════════════════════════════════════ -->
+<nav id="bottom-nav">
+  <button class="nav-btn active" data-tab="local" onclick="switchTab('local')">
+    <span class="nav-icon">🏠</span>Local
+  </button>
+  <button class="nav-btn" data-tab="breeds" onclick="switchTab('breeds')">
+    <span class="nav-icon">🐕</span>Breeds
+  </button>
+  <button class="nav-btn" style="position:relative" data-tab="saved" onclick="switchTab('saved')">
+    <span class="nav-icon">❤️</span>Saved
+    <span class="nav-badge" id="saved-badge" style="display:none">0</span>
+  </button>
+</nav>
+
+<!-- ═══ TAB: LOCAL ═════════════════════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-local">
+
+  <!-- API setup card (hidden once key is saved) -->
+  <div id="api-setup">
+    <h3>🔑 Connect to Petfinder</h3>
+    <p>
+      PawFinder uses the free <a href="https://www.petfinder.com/developers/" target="_blank">Petfinder API</a>
+      to show real adoptable dogs near you. Get a free API key in seconds — just sign up at
+      <a href="https://www.petfinder.com/developers/" target="_blank">petfinder.com/developers</a>,
+      then paste your key below. It's saved only on your device.
+    </p>
+    <div class="key-row">
+      <input type="text" id="api-key-input" placeholder="Paste Petfinder API key…" />
+      <input type="text" id="api-secret-input" placeholder="API secret…" />
+    </div>
+    <div style="height:8px"></div>
+    <div class="key-row">
+      <button onclick="saveApiKey()" style="width:100%">Save & Search Nearby Dogs</button>
+    </div>
+  </div>
+
+  <div id="local-section">
+    <div class="section-title">🏠 Dogs Near You</div>
+    <div class="section-sub" id="local-sub">Searching your area…</div>
+    <div id="local-dogs-grid" class="dogs-grid">
+      <!-- skeletons while loading -->
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+    </div>
+    <button id="load-more-local" onclick="loadMoreLocal()"
+      style="display:none;width:100%;padding:12px;background:var(--white);border:1.5px solid var(--border);
+      border-radius:999px;font-size:13px;font-weight:700;color:var(--mid);margin-bottom:20px">
+      Load More Dogs ↓
+    </button>
+  </div>
+</div>
+
+<!-- ═══ TAB: BREEDS ════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-breeds">
+  <div class="section-title">🐾 All Breeds</div>
+  <div class="section-sub">Browse hundreds of breeds with typical price ranges</div>
+
+  <!-- Group filter chips -->
+  <div class="chip-row" id="group-chips">
+    <div class="chip active" onclick="setGroup('All', this)">All</div>
+    <div class="chip" onclick="setGroup('Companion', this)">Companion</div>
+    <div class="chip" onclick="setGroup('Herding', this)">Herding</div>
+    <div class="chip" onclick="setGroup('Hound', this)">Hound</div>
+    <div class="chip" onclick="setGroup('Sporting', this)">Sporting</div>
+    <div class="chip" onclick="setGroup('Terrier', this)">Terrier</div>
+    <div class="chip" onclick="setGroup('Working', this)">Working</div>
+    <div class="chip" onclick="setGroup('Spitz', this)">Spitz</div>
+    <div class="chip" onclick="setGroup('Mixed', this)">Mixed</div>
+  </div>
+
+  <!-- Sort -->
+  <div class="sort-row">
+    <label>Sort:</label>
+    <select id="breed-sort" onchange="renderBreeds()">
+      <option value="name">A – Z</option>
+      <option value="price-asc">Price: Low → High</option>
+      <option value="price-desc">Price: High → Low</option>
+    </select>
+  </div>
+
+  <!-- Affordable/shelter-friendly section -->
+  <div id="breeds-affordable" class="dogs-grid"></div>
+
+  <!-- High-end divider -->
+  <div class="highend-header">
+    <div class="he-icon">💎</div>
+    <div>
+      <h3>Premium & Rare Breeds</h3>
+      <p>Typically $3,000+ from reputable breeders</p>
+    </div>
+  </div>
+  <div id="breeds-highend" class="dogs-grid"></div>
+</div>
+
+<!-- ═══ TAB: SAVED ══════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="tab-saved">
+  <div class="section-title">❤️ Your Saved Dogs</div>
+  <div class="section-sub">Saved just on this device</div>
+  <div id="saved-list"></div>
+</div>
+
+<!-- ═══ MODAL ══════════════════════════════════════════════════════════════ -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal-box">
+    <button id="modal-close" onclick="closeModal()">✕</button>
+    <img id="modal-img" src="" alt="" />
+    <div id="modal-body">
+      <div id="modal-name"></div>
+      <div id="modal-details"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══════════════════════════════════════════════════════════════ -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<!-- MAIN SCRIPT                                                             -->
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ──────────────────────────────────────────────────────
+   BREED PRICE DATABASE
+   min/max in USD, size, group
+   ────────────────────────────────────────────────────── */
+const PRICE_DB = {
+  affenpinscher:   { min:1500, max:2500, size:'Toy',    group:'Companion' },
+  african:         { min:600,  max:1500, size:'Medium', group:'Hound' },
+  airedale:        { min:1200, max:2500, size:'Large',  group:'Terrier' },
+  akita:           { min:1500, max:4500, size:'Large',  group:'Working' },
+  appenzeller:     { min:1000, max:2000, size:'Medium', group:'Herding' },
+  australian:      { min:600,  max:1800, size:'Medium', group:'Herding' },
+  basenji:         { min:1500, max:2500, size:'Small',  group:'Hound' },
+  beagle:          { min:500,  max:1500, size:'Small',  group:'Hound' },
+  bluetick:        { min:800,  max:1500, size:'Medium', group:'Hound' },
+  borzoi:          { min:1500, max:3000, size:'Large',  group:'Hound' },
+  bouvier:         { min:1500, max:3500, size:'Large',  group:'Herding' },
+  boxer:           { min:1000, max:2500, size:'Large',  group:'Working' },
+  brabancon:       { min:1500, max:2500, size:'Toy',    group:'Companion' },
+  briard:          { min:1000, max:2500, size:'Large',  group:'Herding' },
+  buhund:          { min:1500, max:2500, size:'Medium', group:'Spitz' },
+  bulldog:         { min:1500, max:4000, size:'Medium', group:'Companion' },
+  bullterrier:     { min:1200, max:3500, size:'Medium', group:'Terrier' },
+  cairn:           { min:1200, max:2000, size:'Small',  group:'Terrier' },
+  cattledog:       { min:400,  max:1000, size:'Medium', group:'Herding' },
+  chihuahua:       { min:500,  max:2500, size:'Toy',    group:'Companion' },
+  chow:            { min:1000, max:3500, size:'Medium', group:'Companion' },
+  clumber:         { min:1500, max:3000, size:'Medium', group:'Sporting' },
+  cockapoo:        { min:1000, max:2500, size:'Small',  group:'Mixed' },
+  collie:          { min:1200, max:3000, size:'Large',  group:'Herding' },
+  coonhound:       { min:500,  max:1500, size:'Large',  group:'Hound' },
+  corgi:           { min:1000, max:2800, size:'Small',  group:'Herding' },
+  cotondetulear:   { min:2000, max:3500, size:'Small',  group:'Companion' },
+  dachshund:       { min:500,  max:2500, size:'Small',  group:'Hound' },
+  dalmatian:       { min:1000, max:2500, size:'Large',  group:'Companion' },
+  dane:            { min:1500, max:3500, size:'Giant',  group:'Working' },
+  deerhound:       { min:1500, max:3000, size:'Giant',  group:'Hound' },
+  doberman:        { min:1500, max:3000, size:'Large',  group:'Working' },
+  elkhound:        { min:1200, max:2500, size:'Medium', group:'Hound' },
+  entlebucher:     { min:1500, max:3000, size:'Medium', group:'Herding' },
+  eskimo:          { min:1000, max:2500, size:'Small',  group:'Spitz' },
+  finnish:         { min:1200, max:2500, size:'Medium', group:'Spitz' },
+  frise:           { min:1500, max:2500, size:'Small',  group:'Companion' },
+  germanshepherd:  { min:1000, max:3000, size:'Large',  group:'Herding' },
+  greyhound:       { min:1000, max:3000, size:'Large',  group:'Hound' },
+  groenendael:     { min:1200, max:2500, size:'Large',  group:'Herding' },
+  havanese:        { min:1500, max:3000, size:'Toy',    group:'Companion' },
+  husky:           { min:600,  max:1800, size:'Large',  group:'Working' },
+  ibizanhound:     { min:1200, max:3000, size:'Large',  group:'Hound' },
+  keeshond:        { min:1200, max:2500, size:'Medium', group:'Spitz' },
+  kelpie:          { min:500,  max:1500, size:'Medium', group:'Herding' },
+  komondor:        { min:1500, max:3000, size:'Large',  group:'Working' },
+  kuvasz:          { min:1500, max:2500, size:'Large',  group:'Working' },
+  labrador:        { min:800,  max:2000, size:'Large',  group:'Sporting' },
+  leonberg:        { min:2000, max:4000, size:'Giant',  group:'Working' },
+  lhasa:           { min:1500, max:2500, size:'Small',  group:'Companion' },
+  malamute:        { min:1500, max:3000, size:'Large',  group:'Working' },
+  malinois:        { min:1500, max:3500, size:'Large',  group:'Herding' },
+  maltese:         { min:1000, max:3000, size:'Toy',    group:'Companion' },
+  mastiff:         { min:1500, max:3500, size:'Giant',  group:'Working' },
+  mexicanhairless: { min:1500, max:3000, size:'Medium', group:'Companion' },
+  mix:             { min:50,   max:500,  size:'Varies', group:'Mixed' },
+  mountain:        { min:1500, max:3500, size:'Large',  group:'Working' },
+  newfoundland:    { min:1500, max:3000, size:'Giant',  group:'Working' },
+  otterhound:      { min:1500, max:3000, size:'Large',  group:'Hound' },
+  papillon:        { min:1000, max:2500, size:'Toy',    group:'Companion' },
+  pekinese:        { min:1000, max:3000, size:'Toy',    group:'Companion' },
+  pinscher:        { min:1500, max:2500, size:'Small',  group:'Terrier' },
+  pitbull:         { min:500,  max:2000, size:'Medium', group:'Terrier' },
+  pointer:         { min:1000, max:2500, size:'Large',  group:'Sporting' },
+  pomeranian:      { min:1000, max:4000, size:'Toy',    group:'Companion' },
+  poodle:          { min:1000, max:3000, size:'Varies', group:'Companion' },
+  pug:             { min:1000, max:2500, size:'Toy',    group:'Companion' },
+  puggle:          { min:500,  max:2000, size:'Small',  group:'Mixed' },
+  pyrenees:        { min:1000, max:2500, size:'Large',  group:'Working' },
+  redbone:         { min:500,  max:1500, size:'Large',  group:'Hound' },
+  retriever:       { min:800,  max:2000, size:'Large',  group:'Sporting' },
+  ridgeback:       { min:1500, max:3000, size:'Large',  group:'Hound' },
+  rottweiler:      { min:1500, max:4000, size:'Large',  group:'Working' },
+  saluki:          { min:2000, max:3500, size:'Large',  group:'Hound' },
+  samoyed:         { min:3000, max:8000, size:'Large',  group:'Spitz' },  /* HIGH END */
+  schipperke:      { min:1200, max:2500, size:'Small',  group:'Herding' },
+  schnauzer:       { min:1000, max:3000, size:'Varies', group:'Terrier' },
+  setter:          { min:1000, max:2500, size:'Large',  group:'Sporting' },
+  sharpei:         { min:1000, max:2500, size:'Medium', group:'Companion' },
+  sheepdog:        { min:1200, max:3000, size:'Large',  group:'Herding' },
+  shiba:           { min:1500, max:4000, size:'Small',  group:'Spitz' },
+  shihtzu:         { min:1000, max:3000, size:'Toy',    group:'Companion' },
+  spaniel:         { min:1000, max:2500, size:'Small',  group:'Sporting' },
+  springer:        { min:1000, max:2500, size:'Medium', group:'Sporting' },
+  stbernard:       { min:1500, max:3500, size:'Giant',  group:'Working' },
+  terrier:         { min:500,  max:2000, size:'Small',  group:'Terrier' },
+  tervuren:        { min:1200, max:2500, size:'Large',  group:'Herding' },
+  vizsla:          { min:1500, max:3000, size:'Medium', group:'Sporting' },
+  weimaraner:      { min:1000, max:2500, size:'Large',  group:'Sporting' },
+  whippet:         { min:1000, max:2500, size:'Medium', group:'Hound' },
+  wolfhound:       { min:1500, max:3500, size:'Giant',  group:'Hound' },
+};
+const HIGH_END_THRESHOLD = 3000; // max price above this → high-end section
+
+/* ──────────────────────────────────────────────────────
+   STATE  (everything persisted to localStorage)
+   ────────────────────────────────────────────────────── */
+let state = {
+  savedDogs:    [],      // array of dog objects (shelter or breed)
+  petfinderKey: '',
+  petfinderSecret: '',
+  petfinderToken: '',
+  tokenExpiry: 0,
+  location: null,        // { lat, lng, city, state }
+  localDogs: [],         // cached local results
+  localPage: 1,
+  activeTab: 'local',
+};
+function loadState() {
+  try {
+    const saved = localStorage.getItem('pawfinder_state');
+    if (saved) Object.assign(state, JSON.parse(saved));
+  } catch(e) { console.warn('State load failed', e); }
+}
+function saveState() {
+  try { localStorage.setItem('pawfinder_state', JSON.stringify(state)); }
+  catch(e) { console.warn('State save failed', e); }
+}
+loadState();
+
+/* ──────────────────────────────────────────────────────
+   PWA / SERVICE WORKER + INSTALL BANNER
+   ────────────────────────────────────────────────────── */
+let deferredPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(console.warn);
+  });
+}
+
+// Capture install prompt — always show if available
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  setTimeout(() => {
+    document.getElementById('install-banner').classList.add('show');
+  }, 1200); // small delay so the page settles first
+});
+
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') showToast('🐾 PawFinder installed!');
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+document.getElementById('install-dismiss').addEventListener('click', () => {
+  document.getElementById('install-banner').classList.remove('show');
+  // Re-show after a timeout when user comes back (PWA "every time" behaviour)
+  setTimeout(() => {
+    if (deferredPrompt) document.getElementById('install-banner').classList.add('show');
+  }, 15 * 60 * 1000); // 15 min
+});
+
+/* ──────────────────────────────────────────────────────
+   TAB SWITCHING
+   ────────────────────────────────────────────────────── */
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  state.activeTab = tab;
+  saveState();
+  if (tab === 'saved') renderSaved();
+}
+
+/* ──────────────────────────────────────────────────────
+   TOAST
+   ────────────────────────────────────────────────────── */
+function showToast(msg, ms = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+/* ──────────────────────────────────────────────────────
+   LOCATION
+   ────────────────────────────────────────────────────── */
+async function detectLocation() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) { resolve(null); return; }
+    navigator.geolocation.getCurrentPosition(
+      async pos => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        // Reverse geocode with Nominatim (free, no key)
+        try {
+          const r = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
+            { headers: { 'Accept-Language': 'en' } }
+          );
+          const d = await r.json();
+          const city  = d.address?.city || d.address?.town || d.address?.village || 'Your Area';
+          const stAbb = d.address?.state || '';
+          state.location = { lat, lng, city, state: stAbb };
+          saveState();
+          document.getElementById('location-text').textContent = city;
+          resolve(state.location);
+        } catch { resolve({ lat, lng, city: 'Your Area', state: '' }); }
+      },
+      () => {
+        document.getElementById('location-text').textContent = 'Location off';
+        resolve(null);
+      },
+      { timeout: 8000 }
+    );
+  });
+}
+
+document.getElementById('location-btn').addEventListener('click', async () => {
+  document.getElementById('location-text').textContent = 'Detecting…';
+  await detectLocation();
+  if (state.location && state.petfinderToken) fetchLocalDogs(true);
+});
+
+/* ──────────────────────────────────────────────────────
+   PETFINDER API
+   ────────────────────────────────────────────────────── */
+function saveApiKey() {
+  const key    = document.getElementById('api-key-input').value.trim();
+  const secret = document.getElementById('api-secret-input').value.trim();
+  if (!key || !secret) { showToast('⚠️ Please enter both key and secret'); return; }
+  state.petfinderKey = key;
+  state.petfinderSecret = secret;
+  saveState();
+  getPetfinderToken().then(() => fetchLocalDogs(true));
+}
+
+async function getPetfinderToken() {
+  // Re-use cached token if still valid (tokens last 3600s)
+  if (state.petfinderToken && Date.now() < state.tokenExpiry - 30000) {
+    return state.petfinderToken;
+  }
+  try {
+    const r = await fetch('https://api.petfinder.com/v2/oauth2/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `grant_type=client_credentials&client_id=${encodeURIComponent(state.petfinderKey)}&client_secret=${encodeURIComponent(state.petfinderSecret)}`
+    });
+    const d = await r.json();
+    if (d.access_token) {
+      state.petfinderToken = d.access_token;
+      state.tokenExpiry = Date.now() + (d.expires_in * 1000);
+      saveState();
+      // Hide setup card
+      document.getElementById('api-setup').style.display = 'none';
+      return d.access_token;
+    } else {
+      showToast('❌ Invalid API key/secret');
+      return null;
+    }
+  } catch { showToast('❌ Network error getting token'); return null; }
+}
+
+async function fetchLocalDogs(reset = false) {
+  const token = await getPetfinderToken();
+  if (!token) return;
+
+  if (reset) {
+    state.localPage = 1;
+    state.localDogs = [];
+    document.getElementById('local-dogs-grid').innerHTML =
+      '<div class="skeleton skeleton-card"></div>'.repeat(4);
+    document.getElementById('load-more-local').style.display = 'none';
+  }
+
+  const loc = state.location;
+  const locParam = loc ? `&location=${loc.lat},${loc.lng}&distance=50` : '';
+  const url = `https://api.petfinder.com/v2/animals?type=dog&status=adoptable&sort=distance&limit=20&page=${state.localPage}${locParam}`;
+
+  try {
+    const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+    const d = await r.json();
+    const dogs = (d.animals || []).map(a => ({
+      id: a.id,
+      name: a.name,
+      breed: a.breeds?.primary || 'Unknown Breed',
+      age: a.age,
+      size: a.size,
+      gender: a.gender,
+      img: a.photos?.[0]?.medium || null,
+      url: a.url,
+      city: a.contact?.address?.city || '',
+      state: a.contact?.address?.state || '',
+      shelter: a.organization_id,
+      source: 'shelter',
+      description: a.description || '',
+      tags: a.tags || [],
+    }));
+
+    state.localDogs = reset ? dogs : [...state.localDogs, ...dogs];
+    saveState();
+
+    const city = state.location?.city || 'your area';
+    document.getElementById('local-sub').textContent =
+      `Showing ${state.localDogs.length} adoptable dogs near ${city}`;
+
+    renderLocalDogs();
+    document.getElementById('load-more-local').style.display =
+      d.pagination?.total_pages > state.localPage ? 'block' : 'none';
+  } catch(e) {
+    document.getElementById('local-dogs-grid').innerHTML =
+      `<div class="empty-state" style="grid-column:1/-1">
+        <div class="big-icon">😕</div>
+        <h3>Couldn't load dogs</h3>
+        <p>Check your API key or internet connection.</p>
+      </div>`;
+  }
+}
+
+function loadMoreLocal() {
+  state.localPage++;
+  fetchLocalDogs(false);
+}
+
+function renderLocalDogs() {
+  const grid = document.getElementById('local-dogs-grid');
+  const query = document.getElementById('main-search').value.toLowerCase();
+  let dogs = state.localDogs;
+  if (query) dogs = dogs.filter(d =>
+    d.name.toLowerCase().includes(query) || d.breed.toLowerCase().includes(query)
+  );
+  if (!dogs.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="big-icon">🐶</div>
+      <h3>No dogs found nearby</h3>
+      <p>Try expanding your search or check back later.</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = dogs.map(dog => buildDogCard(dog)).join('');
+}
+
+/* ──────────────────────────────────────────────────────
+   DOG CARD HTML BUILDER
+   ────────────────────────────────────────────────────── */
+function buildDogCard(dog) {
+  const saved = state.savedDogs.some(s => s.id == dog.id);
+  const img = dog.img
+    ? `<img class="card-img" src="${dog.img}" alt="${dog.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="card-img-placeholder" style="display:none">🐾</div>`
+    : `<div class="card-img-placeholder">🐾</div>`;
+
+  const tags = [];
+  if (dog.age)    tags.push(`<span class="tag tag-amber">${dog.age}</span>`);
+  if (dog.size)   tags.push(`<span class="tag tag-blue">${dog.size}</span>`);
+  if (dog.gender) tags.push(`<span class="tag tag-green">${dog.gender}</span>`);
+  if (dog.source === 'shelter') tags.push(`<span class="tag tag-green">Shelter</span>`);
+
+  const loc = [dog.city, dog.state].filter(Boolean).join(', ');
+
+  return `<div class="dog-card" onclick="openModal(${JSON.stringify(dog).replace(/'/g,"&#39;").replace(/"/g,'&quot;')})">
+    ${img}
+    <button class="save-btn" onclick="event.stopPropagation();toggleSave(${JSON.stringify(dog).replace(/'/g,"&#39;").replace(/"/g,'&quot;')})" title="${saved ? 'Remove' : 'Save'}">
+      ${saved ? '❤️' : '🤍'}
+    </button>
+    <div class="card-body">
+      <div class="card-name">${dog.name}</div>
+      <div class="card-breed">${dog.breed}${loc ? ' · '+loc : ''}</div>
+      <div class="card-tags">${tags.join('')}</div>
+    </div>
+  </div>`;
+}
+
+/* ──────────────────────────────────────────────────────
+   BREEDS TAB
+   ────────────────────────────────────────────────────── */
+let allBreeds = [];        // flat list of {breed, subBreed}
+let breedImages = {};      // cache breed→image URL
+let activeGroup = 'All';
+
+async function loadBreeds() {
+  if (allBreeds.length) { renderBreeds(); return; }
+  try {
+    const r = await fetch('https://dog.ceo/api/breeds/list/all');
+    const d = await r.json();
+    allBreeds = [];
+    for (const [breed, subs] of Object.entries(d.message)) {
+      if (subs.length) subs.forEach(sub => allBreeds.push({ breed, subBreed: sub }));
+      else allBreeds.push({ breed, subBreed: null });
+    }
+    renderBreeds();
+    // Pre-load images lazily in background
+    prefetchBreedImages();
+  } catch { console.warn('Breed list failed'); }
+}
+
+async function prefetchBreedImages() {
+  // Fetch images in small batches to avoid hammering the API
+  const batch = allBreeds.slice(0, 60);
+  for (const b of batch) {
+    const key = b.breed + (b.subBreed || '');
+    if (breedImages[key]) continue;
+    const url = b.subBreed
+      ? `https://dog.ceo/api/breed/${b.breed}/${b.subBreed}/images/random`
+      : `https://dog.ceo/api/breed/${b.breed}/images/random`;
+    try {
+      const r = await fetch(url);
+      const d = await r.json();
+      breedImages[key] = d.message;
+    } catch {}
+    await new Promise(r => setTimeout(r, 60)); // small throttle
+  }
+  renderBreeds();
+}
+
+function setGroup(group, el) {
+  activeGroup = group;
+  document.querySelectorAll('#group-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderBreeds();
+}
+
+function getPrice(breed) {
+  const key = breed.toLowerCase().replace(/[^a-z]/g,'');
+  return PRICE_DB[key] || { min: 500, max: 2000, size: 'Varies', group: 'Mixed' };
+}
+
+function formatBreed(breed, sub) {
+  return [sub, breed].filter(Boolean).map(w =>
+    w.split(/(?=[A-Z])/).join(' ').replace(/\b\w/g, c => c.toUpperCase())
+  ).join(' ');
+}
+
+function renderBreeds() {
+  const sort = document.getElementById('breed-sort').value;
+  const query = document.getElementById('main-search').value.toLowerCase();
+
+  let breeds = allBreeds.map(b => ({
+    ...b, price: getPrice(b.breed),
+    key: b.breed + (b.subBreed || ''),
+    label: formatBreed(b.breed, b.subBreed),
+  }));
+
+  if (activeGroup !== 'All') breeds = breeds.filter(b => b.price.group === activeGroup);
+  if (query) breeds = breeds.filter(b => b.label.toLowerCase().includes(query));
+
+  if (sort === 'name')       breeds.sort((a,b) => a.label.localeCompare(b.label));
+  if (sort === 'price-asc')  breeds.sort((a,b) => a.price.min - b.price.min);
+  if (sort === 'price-desc') breeds.sort((a,b) => b.price.max - a.price.max);
+
+  const affordable = breeds.filter(b => b.price.max < HIGH_END_THRESHOLD);
+  const highend    = breeds.filter(b => b.price.max >= HIGH_END_THRESHOLD);
+
+  document.getElementById('breeds-affordable').innerHTML = affordable.slice(0,40).map(buildBreedCard).join('');
+  document.getElementById('breeds-highend').innerHTML    = highend.slice(0,20).map(buildBreedCard).join('');
+}
+
+function buildBreedCard(b) {
+  const img = breedImages[b.key];
+  const imgEl = img
+    ? `<img class="card-img" src="${img}" alt="${b.label}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="card-img-placeholder" style="display:none">🐾</div>`
+    : `<div class="card-img-placeholder">🐾</div>`;
+  const p = b.price;
+  // Price bar: position within $0–$8000 range
+  const left  = (p.min / 8000) * 100;
+  const width = Math.max(((p.max - p.min) / 8000) * 100, 4);
+
+  return `<div class="breed-card dog-card" onclick="openBreedModal('${b.breed}','${b.subBreed||''}')">
+    ${imgEl}
+    <div class="card-body">
+      <div class="card-name">${b.label}</div>
+      <div class="card-breed">${p.group} · ${p.size}</div>
+      <div class="price-range">$${p.min.toLocaleString()} – $${p.max.toLocaleString()}</div>
+      <div class="price-bar-wrap">
+        <div class="price-bar-fill" style="left:${left}%;width:${width}%"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ──────────────────────────────────────────────────────
+   SAVE / FAVORITES
+   ────────────────────────────────────────────────────── */
+function toggleSave(dog) {
+  const idx = state.savedDogs.findIndex(s => s.id == dog.id);
+  if (idx >= 0) {
+    state.savedDogs.splice(idx, 1);
+    showToast('Removed from saved');
+  } else {
+    state.savedDogs.push(dog);
+    showToast('❤️ Saved!');
+  }
+  saveState();
+  updateSavedBadge();
+  // Re-render current grid to update heart icons
+  if (state.activeTab === 'local')  renderLocalDogs();
+  if (state.activeTab === 'breeds') renderBreeds();
+  if (state.activeTab === 'saved')  renderSaved();
+}
+
+function updateSavedBadge() {
+  const badge = document.getElementById('saved-badge');
+  const n = state.savedDogs.length;
+  badge.textContent = n;
+  badge.style.display = n > 0 ? 'inline-block' : 'none';
+}
+
+function renderSaved() {
+  const container = document.getElementById('saved-list');
+  if (!state.savedDogs.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="big-icon">🤍</div>
+      <h3>No saved dogs yet</h3>
+      <p>Tap the heart on any dog to save it here. Your list is saved on this device even after you close the app.</p>
+    </div>`;
+    return;
+  }
+  container.innerHTML = state.savedDogs.map(dog => buildDogCard(dog)).join('');
+}
+
+/* ──────────────────────────────────────────────────────
+   MODAL
+   ────────────────────────────────────────────────────── */
+let currentModalDog = null;
+
+function openModal(dog) {
+  currentModalDog = dog;
+  document.getElementById('modal-img').src = dog.img || 'icons/icon-512.png';
+  document.getElementById('modal-img').alt = dog.name;
+  document.getElementById('modal-name').textContent = dog.name;
+
+  const saved = state.savedDogs.some(s => s.id == dog.id);
+  const loc = [dog.city, dog.state].filter(Boolean).join(', ');
+  const desc = dog.description ? `<p style="font-size:13px;color:var(--muted);margin:12px 0;line-height:1.7">${dog.description.substring(0,300)}${dog.description.length>300?'…':''}</p>` : '';
+
+  document.getElementById('modal-details').innerHTML = `
+    <div style="color:var(--muted);font-size:13px;margin:4px 0 12px">${dog.breed}${loc ? ' · '+loc : ''}</div>
+    <div class="card-tags" style="margin-bottom:12px">
+      ${dog.age ? `<span class="tag tag-amber">${dog.age}</span>` : ''}
+      ${dog.size ? `<span class="tag tag-blue">${dog.size}</span>` : ''}
+      ${dog.gender ? `<span class="tag tag-green">${dog.gender}</span>` : ''}
+      ${dog.source==='shelter' ? '<span class="tag tag-green">Shelter Dog</span>' : ''}
+    </div>
+    ${desc}
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button onclick="toggleSave(currentModalDog)" style="flex:1;padding:12px;background:${saved?'#fee2e2':'var(--amber)'};color:${saved?'var(--red)':'#fff'};border:none;border-radius:999px;font-weight:700;font-size:14px">
+        ${saved ? '💔 Remove' : '❤️ Save Dog'}
+      </button>
+      ${dog.url ? `<a href="${dog.url}" target="_blank" style="flex:1;padding:12px;background:var(--green);color:#fff;border-radius:999px;font-weight:700;font-size:14px;text-align:center;display:block">
+        🐾 Adopt
+      </a>` : ''}
+    </div>
+  `;
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+async function openBreedModal(breed, subBreed) {
+  const key = breed + (subBreed || '');
+  const label = formatBreed(breed, subBreed || null);
+  const price = getPrice(breed);
+  let img = breedImages[key];
+
+  // Fetch image if we don't have it yet
+  if (!img) {
+    try {
+      const url = subBreed
+        ? `https://dog.ceo/api/breed/${breed}/${subBreed}/images/random`
+        : `https://dog.ceo/api/breed/${breed}/images/random`;
+      const r = await fetch(url);
+      const d = await r.json();
+      img = d.message;
+      breedImages[key] = img;
+    } catch {}
+  }
+
+  document.getElementById('modal-img').src = img || 'icons/icon-512.png';
+  document.getElementById('modal-img').alt = label;
+  document.getElementById('modal-name').textContent = label;
+  document.getElementById('modal-details').innerHTML = `
+    <div style="color:var(--muted);font-size:13px;margin:4px 0 12px">${price.group} · ${price.size}</div>
+    <div style="background:var(--tan);border-radius:12px;padding:16px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Typical Price Range</div>
+      <div style="font-family:'Fraunces',serif;font-size:26px;font-weight:900;color:var(--amber)">$${price.min.toLocaleString()} – $${price.max.toLocaleString()}</div>
+      <div class="price-bar-wrap" style="margin-top:10px">
+        <div class="price-bar-fill" style="left:${(price.min/8000)*100}%;width:${Math.max(((price.max-price.min)/8000)*100,4)}%"></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">Based on US breeder market averages</div>
+    </div>
+    <a href="https://www.petfinder.com/dog-breeds/" target="_blank"
+      style="display:block;text-align:center;padding:12px;background:var(--amber);color:#fff;border-radius:999px;font-weight:700;font-size:14px">
+      🐾 Find ${label} for Adoption
+    </a>
+  `;
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay') && e.target !== document.getElementById('modal-close')) return;
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ──────────────────────────────────────────────────────
+   SEARCH — live filter across active tab
+   ────────────────────────────────────────────────────── */
+document.getElementById('main-search').addEventListener('input', () => {
+  if (state.activeTab === 'local')  renderLocalDogs();
+  if (state.activeTab === 'breeds') renderBreeds();
+});
+
+/* ──────────────────────────────────────────────────────
+   INIT
+   ────────────────────────────────────────────────────── */
+async function init() {
+  updateSavedBadge();
+
+  // Restore tab
+  if (state.activeTab !== 'local') switchTab(state.activeTab);
+
+  // Location
+  if (state.location) {
+    document.getElementById('location-text').textContent = state.location.city;
+  } else {
+    detectLocation();
+  }
+
+  // Hide API setup card if key already saved
+  if (state.petfinderKey && state.petfinderSecret) {
+    document.getElementById('api-setup').style.display = 'none';
+    // Pre-fill inputs in case they want to change it
+    document.getElementById('api-key-input').value = state.petfinderKey;
+    document.getElementById('api-secret-input').value = state.petfinderSecret;
+    // Load cached local dogs from state immediately, then refresh
+    if (state.localDogs.length) {
+      document.getElementById('local-sub').textContent =
+        `Showing ${state.localDogs.length} saved results (refreshing…)`;
+      renderLocalDogs();
+    }
+    fetchLocalDogs(true);
+  } else {
+    // No API key yet — clear skeletons
+    document.getElementById('local-dogs-grid').innerHTML = '';
+  }
+
+  // Load breeds in background
+  loadBreeds();
+}
+
+init();
+</script>
+</body>
+</html>
